@@ -359,6 +359,24 @@ public class PropertyAccessTests extends AbstractTest {
     System.out.println("Result = " + MVEL.getProperty("SessionSetupRequest.?latitude", ctx));
   }
 
+  public void testNullSafeChainAfterNullWithPropertyHandlingOverride() {
+    MVEL.COMPILER_OPT_ALLOW_OVERRIDE_ALL_PROPHANDLING = true;
+    try {
+      Map<String, Object> root = new HashMap<String, Object>();
+      Map<String, Object> vars = new HashMap<String, Object>();
+      vars.put("enabled", true);
+      vars.put("root", root);
+      Serializable compiled = compileExpression("enabled == true && root.?status.?id == 'effective'");
+
+      assertEquals(Boolean.FALSE, executeExpression(compiled, vars));
+      root.put("status", Collections.singletonMap("id", "effective"));
+      assertEquals(Boolean.TRUE, executeExpression(compiled, vars));
+    }
+    finally {
+      MVEL.COMPILER_OPT_ALLOW_OVERRIDE_ALL_PROPHANDLING = false;
+    }
+  }
+
   public static class A226 {
     Map<String, Object> map = null;
 
